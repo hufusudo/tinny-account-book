@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="看滑动窗口怎样用 last 记住字符上次出现的位置，并只把左界向前挪。">
+  <title>无重复字符的最长子串 · 可视化实验室</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="choreo.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back-link" href="../index.html#algo">← 返回算法</a>
+    <span class="site-name">可视化实验室</span>
+  </header>
+  <main>
+    <div class="title-row">
+      <h1>无重复字符的最长子串<span class="english">Longest Substring</span></h1>
+      <p class="subtitle">右端读入一个字符，左界只跳到它上次出现的后一格。</p>
+    </div>
+
+    <form id="data-form" class="data-bar" novalidate>
+      <label for="preset-select">字符串</label>
+      <select id="preset-select">
+        <option value="abcabcbb">例 1 · abcabcbb</option>
+        <option value="bbbbb">例 2 · bbbbb</option>
+        <option value="pwwkew">例 3 · pwwkew</option>
+        <option value="hold">左界不回退 · tmmzuxt</option>
+        <option value="custom">自定义</option>
+      </select>
+      <input id="input-string" type="text" maxlength="12" autocomplete="off" spellcheck="false" aria-label="待演示的 ASCII 字符串" aria-describedby="input-error" value="abcabcbb">
+      <button type="submit" class="tactile">应用</button>
+      <span id="input-error" class="input-error" role="alert"></span>
+    </form>
+
+    <section class="stage" aria-label="无重复字符的最长子串">
+      <div class="stage-head">
+        <div class="stage-status">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="step-counter" class="mono">00</span>
+          <span class="status-divider">/</span>
+          <span id="step-total" class="mono">00</span>
+          <span id="phase-name">准备</span>
+        </div>
+        <div class="meters" aria-label="当前变量">
+          <span id="meter-left" class="meter meter-left">left <em id="left-from" class="left-from" hidden></em><strong id="num-left">0</strong></span>
+          <span>right <strong id="num-right">—</strong></span>
+          <span>右−左+1 <strong id="num-len">0</strong></span>
+          <span>best <strong id="num-best">0</strong><span id="best-slice" class="best-slice"></span></span>
+        </div>
+      </div>
+      <svg id="stage-svg" viewBox="0 0 1100 330" role="img" aria-labelledby="stage-title stage-desc">
+        <title id="stage-title">字符串上的滑动窗口</title>
+        <desc id="stage-desc">蓝色区间是当前窗口，金色连线指向该字符上次出现的位置，绿色短线标出到目前为止的最佳区间。</desc>
+        <g id="window-layer"></g>
+        <g id="mark-layer"></g>
+        <g id="cell-layer"></g>
+        <g id="link-layer"></g>
+        <g id="focus-layer"></g>
+        <g id="tag-layer"></g>
+        <g id="last-layer"></g>
+      </svg>
+      <div class="code-strip">
+        <p class="code-for">for (int right = 0; right &lt; s.size(); ++right)</p>
+        <p id="formula" class="formula">last[128] 初值 −1</p>
+        <ol id="code-lines" class="code-lines">
+          <li data-line="0"><i></i><code>int c = s[right];</code></li>
+          <li data-line="1"><i></i><code>left = max(left, last[c] + 1);</code></li>
+          <li data-line="2"><i></i><code>last[c] = right;</code></li>
+          <li data-line="3"><i></i><code>best = max(best, right - left + 1);</code></li>
+        </ol>
+      </div>
+      <div class="stage-foot">
+        <p id="narration" aria-live="polite">左界和最佳从 0 开始，last 全是 −1</p>
+        <div class="legend" aria-label="图例">
+          <span><i class="swatch window"></i>当前窗口</span>
+          <span><i class="swatch link"></i>上次出现</span>
+          <span><i class="swatch best"></i>最佳区间</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="播放控制">
+      <div class="control-row">
+        <div class="transport">
+          <button id="btn-reset" class="tactile" type="button">↺ <span>复位</span></button>
+          <button id="btn-prev" class="tactile" type="button">← <span>上一步</span></button>
+          <button id="btn-play" class="beam-cta" type="button" data-running="false"><span id="play-symbol" aria-hidden="true">▶</span><span id="play-label">播放</span></button>
+          <button id="btn-next" class="tactile" type="button"><span>下一步</span> →</button>
+        </div>
+        <div class="play-options">
+          <button id="btn-jump" class="tactile" type="button">下一处左界变化</button>
+          <label class="option">速度
+            <select id="speed-select">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+          <label class="option"><input id="reduce-motion" type="checkbox">减少动效</label>
+        </div>
+      </div>
+      <div class="progress-row">
+        <span id="time-label" class="mono">0 / 0</span>
+        <input id="progress" type="range" min="0" max="1" step="0.01" value="0" aria-label="演示进度">
+      </div>
+      <p id="engine-notice" class="engine-notice" hidden>动画引擎未加载，播放不可用；仍可单步、拖动进度或更换字符串。</p>
+    </section>
+    <p class="page-foot">示意：按 last[128] 的滑动窗口，只画出出现过的字符；字符串最多 12 个 ASCII 字符。</p>
+  </main>
+</body>
+</html>

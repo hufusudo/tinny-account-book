@@ -9,7 +9,8 @@
     co: { title: '计算机组成原理', short: '计组原理', code: 'COMPUTER ORGANIZATION', description: '沿着数据通路，观察指令、寄存器与运算电路。', featured: [] },
     os: { title: '计算机操作系统', short: '操作系统', code: 'OPERATING SYSTEMS', description: '把调度、存储与资源管理变成可追踪的过程。', featured: ['请求分页', '时钟页面', '磁盘调度'] },
     net: { title: '计算机网络', short: '计算机网络', code: 'COMPUTER NETWORKS', description: '跟随一个分组，观察协议的交互与传输。', featured: ['回退N帧', 'TCP', '哈夫曼树'] },
-    all: { title: '全部演示', short: '全部', code: 'ALL DISCIPLINES', description: '高等数学、概率统计与计算机基础的交互式演示。' },
+    algo: { title: '算法', short: '算法', code: 'ALGORITHMS', description: '跟着下标和窗口边界，看清一道题的算法在原地做什么。', featured: ['无重复字符'] },
+    all: { title: '全部演示', short: '全部', code: 'ALL DISCIPLINES', description: '高等数学、概率统计、计算机基础与算法的交互式演示。' },
     cs: { title: '计算机 408 全科', short: '408 全科', code: 'COMPUTER SCIENCE / 408', description: '数据结构、计算机组成原理、操作系统与计算机网络。' }
   };
   const EASE = 'cubic-bezier(.2,.7,.2,1)';
@@ -21,7 +22,8 @@
       ds: '在二叉搜索树中沿 8、3、6 的路径查找。仅为概念示意。',
       co: 'CPU 的寄存器经系统总线与主存交换信息。仅为概念示意。',
       os: '虚页 P1 映射到物理帧 F3，页内偏移保持不变。仅为概念示意。',
-      net: '分组沿链路从发送端经过路由器到达接收端。仅为概念示意。'
+      net: '分组沿链路从发送端经过路由器到达接收端。仅为概念示意。',
+      algo: '滑动窗口框住一段没有重复字符的子串。仅为概念示意。'
     };
     let content = '';
     if (key === 'math') {
@@ -63,6 +65,14 @@
         ${[0, 1, 2, 3].map((v, i) => `<rect class="node${v === 3 ? ' current' : ''}" x="440" y="${39 + i * 41}" width="150" height="36" rx="4"/><text class="mono center" x="515" y="${62 + i * 41}">F${v}${v === 3 ? ' · P1' : ''}</text>`).join('')}
         <path class="route" data-draw data-travel d="M225 116H330V180H440"/><text class="small center green" x="337" y="214">页内偏移不变</text>
         <g class="diagram-token" data-token><rect class="token" x="-10" y="-7" width="20" height="14" rx="3"/></g>`;
+    } else if (key === 'algo') {
+      const cells = 'abca'.split('').map((ch, i) => {
+        const x = 120 + i * 92;
+        return `<rect class="node${i < 3 ? ' current' : ''}" x="${x}" y="72" width="74" height="62" rx="8"/><text class="mono center" x="${x + 37}" y="108">${ch}</text>`;
+      }).join('');
+      content = `${cells}<path class="route" data-draw d="M112 64H414V142H112Z"/>
+        <text class="small" x="120" y="188">窗口里一旦出现重复，左界就跳到后一格</text>
+        <text class="mono" x="120" y="210">left = max(left, last[c] + 1)</text>`;
     } else {
       content = `<rect class="node" x="65" y="77" width="125" height="91" rx="7"/><rect class="node" x="490" y="77" width="125" height="91" rx="7"/>
         <path class="wire" d="M190 123H310M370 123H490"/><circle class="node" cx="340" cy="123" r="30"/>
@@ -289,7 +299,7 @@
       footer.append(formula, arrow); link.append(information, title, description, footer); card.appendChild(link);
       cards.set(record, card); $('projects-grid').appendChild(card);
     });
-    put('header-all-count', counts.all); put('hub-total-count', counts.all); put('hub-all-count', counts.all); put('hub-cs-count', counts.cs);
+    put('header-all-count', counts.all); put('hub-total-count', counts.all); put('hub-all-count', counts.all); put('hub-cs-count', counts.cs); put('hub-subject-count', keys.length);
 
     function moveIndicator(indicator, target) {
       if (!target || target.closest('[hidden]')) { indicator.style.opacity = '0'; return; }

@@ -34,8 +34,8 @@ if (!Array.isArray(modules)) {
 console.log(`✅ 成功加载 modules.js，共登记 ${modules.length} 个演示模块。`);
 
 // 2. 校验每个模块的数据完整性与路径可达性
-const validDisciplines = new Set(['math', 'prob', 'ds', 'co', 'os', 'net']);
-const counts = { math: 0, prob: 0, ds: 0, co: 0, os: 0, net: 0, cs: 0 };
+const validDisciplines = new Set(['math', 'prob', 'ds', 'co', 'os', 'net', 'algo']);
+const counts = { math: 0, prob: 0, ds: 0, co: 0, os: 0, net: 0, algo: 0, cs: 0 };
 const csDisciplines = new Set(['ds', 'co', 'os', 'net']);
 
 let errors = 0;
@@ -58,7 +58,7 @@ modules.forEach((m, idx) => {
   }
 
   if (!m.discipline || !validDisciplines.has(m.discipline)) {
-    console.error(`❌ ${prefix} 学科标识无效: "${m.discipline}" (合法值为: math, prob, ds, co, os, net)`);
+    console.error(`❌ ${prefix} 学科标识无效: "${m.discipline}" (合法值为: math, prob, ds, co, os, net, algo)`);
     errors++;
   } else {
     counts[m.discipline]++;
@@ -284,6 +284,7 @@ console.log(`  - 数据结构 (ds):         ${counts.ds} 个`);
 console.log(`  - 计组原理 (co):         ${counts.co} 个`);
 console.log(`  - 操作系统 (os):         ${counts.os} 个`);
 console.log(`  - 计算机网络 (net):       ${counts.net} 个`);
+console.log(`  - 算法 (algo):           ${counts.algo} 个`);
 console.log(`  --------------------------------`);
 console.log(`  - 408 全科 (cs 综合):    ${counts.cs} 个`);
 console.log(`  - 全站总计 (all):        ${modules.length} 个`);

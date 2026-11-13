@@ -434,5 +434,13 @@ window.MODULES = [
     "badge": "拖拽基向量 · det · 特征方向",
     "desc": "拖动蓝色 î 与绿色 ĵ 改变矩阵，背景整数网格、基向量、单位正方形与平行四边形同步倾斜；实时给出 det 的代数值与有向面积，并画出实特征方向。预设剪切、旋转 45°、水平翻转与投影降维，探针向量进一步展示 A·v = vₓ·î + v_y·ĵ 的分解与 Av 何时仍沿 v。",
     "formula": "A = [[a, c], [b, d]] · det A = ad − bc · A·v = vₓ·î + v_y·ĵ"
+  },
+  {
+    "title": "无重复字符的最长子串",
+    "discipline": "algo",
+    "path": "无重复字符的最长子串/index.html",
+    "badge": "滑动窗口 · last 记下出现位置",
+    "desc": "右端逐格读入字符串。last 记住每个字符上次出现的下标；窗口里一旦重复，左界就跳到那次出现的后一格，已经落在窗口外的旧位置不会把左界拉回去。可单步看官方三例，以及左界保持不动的 tmmzuxt。",
+    "formula": "left = max(left, last[c]+1) · best = max(best, right−left+1)"
   }
 ];

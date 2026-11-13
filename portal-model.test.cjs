@@ -33,9 +33,9 @@ const fixture = [
 ];
 
 test('exports fixed keys and normalizes views, hashes, hub, and invalid values', () => {
-  assert.deepEqual(PortalModel.SUBJECT_KEYS, ['math', 'prob', 'ds', 'co', 'os', 'net']);
+  assert.deepEqual(PortalModel.SUBJECT_KEYS, ['math', 'prob', 'ds', 'co', 'os', 'net', 'algo']);
   assert.deepEqual(PortalModel.CS_KEYS, ['ds', 'co', 'os', 'net']);
-  for (const key of ['hub', 'all', 'math', 'prob', 'ds', 'co', 'os', 'net', 'cs']) {
+  for (const key of ['hub', 'all', 'math', 'prob', 'ds', 'co', 'os', 'net', 'algo', 'cs']) {
     assert.equal(PortalModel.normalizeView(key), key);
     assert.equal(PortalModel.normalizeView(`#${key}`), key);
   }
@@ -46,13 +46,13 @@ test('exports fixed keys and normalizes views, hashes, hub, and invalid values',
 
 test('counts total, each discipline and the four-subject CS aggregate', () => {
   assert.deepEqual(PortalModel.countModules(fixture), {
-    all: 6, math: 1, prob: 1, ds: 1, co: 1, os: 1, net: 1, cs: 4
+    all: 6, math: 1, prob: 1, ds: 1, co: 1, os: 1, net: 1, algo: 0, cs: 4
   });
   assert.deepEqual(PortalModel.countModules([]), {
-    all: 0, math: 0, prob: 0, ds: 0, co: 0, os: 0, net: 0, cs: 0
+    all: 0, math: 0, prob: 0, ds: 0, co: 0, os: 0, net: 0, algo: 0, cs: 0
   });
   assert.deepEqual(PortalModel.countModules(undefined), {
-    all: 0, math: 0, prob: 0, ds: 0, co: 0, os: 0, net: 0, cs: 0
+    all: 0, math: 0, prob: 0, ds: 0, co: 0, os: 0, net: 0, algo: 0, cs: 0
   });
   const cs = PortalModel.filterModules(fixture, 'cs');
   assert.equal(cs.length, 4);
@@ -94,7 +94,7 @@ test('counts against the real modules.js registry without assuming a fixed total
   const source = fs.readFileSync(path.join(__dirname, 'modules.js'), 'utf8');
   vm.runInNewContext(source, context);
   const records = JSON.parse(JSON.stringify(context.window.MODULES));
-  const expected = { all: records.length, math: 0, prob: 0, ds: 0, co: 0, os: 0, net: 0, cs: 0 };
+  const expected = { all: records.length, math: 0, prob: 0, ds: 0, co: 0, os: 0, net: 0, algo: 0, cs: 0 };
   for (const record of records) {
     if (Object.hasOwn(expected, record.discipline) && record.discipline !== 'all' && record.discipline !== 'cs') {
       expected[record.discipline] += 1;

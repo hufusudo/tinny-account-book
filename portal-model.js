@@ -5,7 +5,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const SUBJECT_KEYS = Object.freeze(['math', 'prob', 'ds', 'co', 'os', 'net']);
+  const SUBJECT_KEYS = Object.freeze(['math', 'prob', 'ds', 'co', 'os', 'net', 'algo']);
   const CS_KEYS = Object.freeze(['ds', 'co', 'os', 'net']);
   const SUBJECT_TERMS = Object.freeze({
     math: 'math 高等数学 高数 数学',
@@ -13,7 +13,8 @@
     ds: 'ds 数据结构 数据结构与算法',
     co: 'co 计算机组成原理 计算机组成 组成原理 计组',
     os: 'os 操作系统',
-    net: 'net 计算机网络 网络'
+    net: 'net 计算机网络 网络',
+    algo: 'algo 算法 leetcode 力扣'
   });
 
   function normalizeView(value) {
@@ -26,7 +27,8 @@
 
   function countModules(records) {
     const list = Array.isArray(records) ? records : [];
-    const counts = { all: list.length, math: 0, prob: 0, ds: 0, co: 0, os: 0, net: 0, cs: 0 };
+    const counts = { all: list.length, cs: 0 };
+    for (const key of SUBJECT_KEYS) counts[key] = 0;
     for (const record of list) {
       if (record && SUBJECT_KEYS.includes(record.discipline)) counts[record.discipline] += 1;
     }

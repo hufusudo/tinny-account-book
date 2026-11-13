@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Online Demo](https://img.shields.io/badge/Live-GitHub%20Pages-purple.svg)](https://hufusudo.github.io/LearningAnimation/)
 
-LearningAnimation 是一个交互式可视化教学系统，专注于计算机专业基础（考研 408 全科：操作系统、计算机网络、计算机组成原理、数据结构）以及工科高等数学、概率论与数理统计。项目涵盖 **54 个**高度精细的核心交互演示模块，采用默认浅色、随题材变化的视觉设计与可控制的动画，将书本中抽象死板的文字概念转化为跟手交互、数据流动与状态机演进。
+LearningAnimation 是一个交互式可视化教学系统，专注于计算机专业基础（考研 408 全科：操作系统、计算机网络、计算机组成原理、数据结构）、工科高等数学、概率论与数理统计，以及刷题时的算法过程。项目涵盖 **55 个**高度精细的核心交互演示模块，采用默认浅色、随题材变化的视觉设计与可控制的动画，将书本中抽象死板的文字概念转化为跟手交互、数据流动与状态机演进。
 
 ## 能帮你做什么
 
@@ -49,7 +49,7 @@ LearningAnimation 是一个交互式可视化教学系统，专注于计算机�
 1. 设计方案定稿后，创建基础骨架并登记（已保存方案且尚无页面代码的目录也可以）：
 
    ```bash
-   node new.js "模块名称" <math|prob|ds|co|os|net> [技术特性标签]
+   node new.js "模块名称" <math|prob|ds|co|os|net|algo> [技术特性标签]
    ```
 
 2. 按定稿方案实现模块，布局与动效随知识点设计。

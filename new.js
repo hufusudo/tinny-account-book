@@ -1,5 +1,5 @@
 /**
- * 创建独立演示模块：node new.js "模块名称" <math|prob|ds|co|os|net> [特性标签]
+ * 创建独立演示模块：node new.js "模块名称" <math|prob|ds|co|os|net|algo> [特性标签]
  * 基础模板位于 tools/scaffold/：生成三个入口文件；目录里还没有《设计方案.md》时，同时生成其模板。
  * 已保存的设计方案保持原样；模板只提供结构，不规定演示布局或播放器。
  */
@@ -9,7 +9,8 @@ const vm = require('node:vm');
 
 const DISCIPLINES = {
   math: '高等数学', prob: '概率论与数理统计', ds: '数据结构',
-  co: '计算机组成原理', os: '计算机操作系统', net: '计算机网络'
+  co: '计算机组成原理', os: '计算机操作系统', net: '计算机网络',
+  algo: '算法'
 };
 const FILES = ['index.html', 'style.css', 'app.js'];
 const DESIGN_DOC = '设计方案.md';
@@ -33,7 +34,7 @@ function createModule(name, discipline, badge) {
     throw new Error('模块名称须是一个普通目录名，不能含路径分隔符或 URL/HTML 特殊字符。');
   }
   if (!Object.hasOwn(DISCIPLINES, discipline)) {
-    throw new Error('学科标识只允许 math、prob、ds、co、os、net。');
+    throw new Error('学科标识只允许 math、prob、ds、co、os、net、algo。');
   }
 
   const target = path.join(__dirname, name);
@@ -131,7 +132,7 @@ function createModule(name, discipline, badge) {
 const [rawName, rawDiscipline, rawBadge] = process.argv.slice(2);
 try {
   if (rawName === undefined || rawDiscipline === undefined) {
-    throw new Error('用法：node new.js "模块名称" <math|prob|ds|co|os|net> [特性标签]');
+    throw new Error('用法：node new.js "模块名称" <math|prob|ds|co|os|net|algo> [特性标签]');
   }
   createModule(rawName.trim(), rawDiscipline.trim().toLowerCase(), rawBadge?.trim());
 } catch (error) {
