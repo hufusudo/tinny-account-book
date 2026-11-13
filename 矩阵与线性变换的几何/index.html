@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="拖动两个基向量，观察矩阵如何拉伸、旋转、翻转或压扁整个平面；实时显示行列式、有向面积、特征方向与探针向量的像。">
+  <title>矩阵与线性变换的几何 · 可视化实验室</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="back-link" href="../index.html#math">← 返回高等数学</a>
+    <span class="site-name">可视化实验室</span>
+  </header>
+
+  <main>
+    <div class="title-row">
+      <div>
+        <h1>矩阵与线性变换的几何</h1>
+        <p class="subtitle">拖动蓝色 <b class="i-text">î</b> 或绿色 <b class="j-text">ĵ</b>，看矩阵怎样重塑整个平面。两列就是基向量的像，<span class="mono">det A</span> 是有向面积的缩放。</p>
+      </div>
+    </div>
+
+    <section class="stage" id="stage" aria-label="矩阵线性变换画布">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div class="canvas-box" id="canvas-box">
+          <canvas id="canvas" role="img" aria-label="矩阵线性变换与基向量拖拽画布" aria-describedby="canvas-desc"></canvas>
+          <p id="canvas-desc" class="sr-only">单位矩阵：蓝色 î 指向 (1,0)，绿色 ĵ 指向 (0,1)，行列式为 1。</p>
+        </div>
+
+        <aside class="hud" aria-label="变换矩阵与特征值">
+          <div class="hud-head">
+            <span class="hud-title">变换矩阵 A</span>
+            <span class="hud-badge" id="hud-orient" data-state="pos">保向</span>
+          </div>
+          <div class="matrix-wrap">
+            <div class="matrix-col-labels" aria-hidden="true"><span class="i-text">î</span><span class="j-text">ĵ</span></div>
+            <div class="matrix">
+              <div class="matrix-grid" aria-label="矩阵元素">
+                <span id="hud-a">1.00</span>
+                <span id="hud-c">0.00</span>
+                <span id="hud-b">0.00</span>
+                <span id="hud-d">1.00</span>
+              </div>
+            </div>
+          </div>
+          <div class="det-row">
+            <span class="det-label">det A</span>
+            <strong class="det-value" id="hud-det" data-sign="pos">+1.00</strong>
+            <span class="det-note" id="hud-det-note">面积 ×1.00</span>
+          </div>
+          <div class="eigen-row">
+            <i class="eigen-dot" aria-hidden="true"></i>
+            <span id="hud-eigen">λ = 1.00 · 全方向</span>
+          </div>
+        </aside>
+
+        <div class="probe-readout" id="probe-readout" hidden>
+          <span class="probe-title">探针</span>
+          <span>v <b id="probe-v">(1.60, 0.90)</b></span>
+          <span>A·v <b id="probe-av">(1.60, 0.90)</b></span>
+          <span>|Av|/|v| <b id="probe-ratio">1.00</b></span>
+          <span>转角 <b id="probe-angle">0.0°</b></span>
+          <span id="probe-eigen" class="probe-eigen" hidden></span>
+        </div>
+      </div>
+
+      <div class="stage-foot">
+        <p class="caption" id="caption" aria-live="polite">单位矩阵：网格保持原样；拖动 î 或 ĵ 开始变换。</p>
+        <div class="legend" aria-label="图例">
+          <span><i class="swatch i" aria-hidden="true"></i>î 的像</span>
+          <span><i class="swatch j" aria-hidden="true"></i>ĵ 的像</span>
+          <span><i class="swatch area" aria-hidden="true"></i>有向面积</span>
+          <span id="legend-eigen"><i class="swatch eig" aria-hidden="true"></i>特征方向</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="deck" aria-label="矩阵与显示控制">
+      <div class="deck-row">
+        <span class="deck-label">预设</span>
+        <div class="preset-group" role="group" aria-label="矩阵预设">
+          <button type="button" data-preset="shear" aria-pressed="false">剪切</button>
+          <button type="button" data-preset="rotate" aria-pressed="false">旋转 45°</button>
+          <button type="button" data-preset="flip" aria-pressed="false">水平翻转</button>
+          <button type="button" data-preset="projection" aria-pressed="false">投影 · 降维</button>
+        </div>
+        <button type="button" id="reset" class="reset">复原为单位矩阵</button>
+      </div>
+
+      <div class="deck-row lower">
+        <div class="entry-group">
+          <span class="deck-label">矩阵 A</span>
+          <div class="entry-matrix" role="group" aria-label="矩阵元素">
+            <label class="entry"><span>a</span><input id="entry-a" type="number" min="-5" max="5" step="0.05" value="1.00" inputmode="decimal" aria-label="矩阵元素 a"></label>
+            <label class="entry"><span>c</span><input id="entry-c" type="number" min="-5" max="5" step="0.05" value="0.00" inputmode="decimal" aria-label="矩阵元素 c"></label>
+            <label class="entry"><span>b</span><input id="entry-b" type="number" min="-5" max="5" step="0.05" value="0.00" inputmode="decimal" aria-label="矩阵元素 b"></label>
+            <label class="entry"><span>d</span><input id="entry-d" type="number" min="-5" max="5" step="0.05" value="1.00" inputmode="decimal" aria-label="矩阵元素 d"></label>
+          </div>
+          <span class="entry-hint">按列作用于基向量</span>
+        </div>
+
+        <div class="switches">
+          <label class="switch"><input id="toggle-eigen" type="checkbox" checked><span>特征方向</span></label>
+          <label class="switch"><input id="toggle-probe" type="checkbox"><span>探针向量</span></label>
+          <label class="switch"><input id="toggle-ref" type="checkbox" checked><span>参考网格</span></label>
+          <label class="switch"><input id="reduced" type="checkbox"><span>减少动效</span></label>
+        </div>
+      </div>
+    </section>
+
+    <p class="note">示意：网格只画视野附近的整数格线；特征方向由数值判别；投影预设为正交投影到 x 轴。</p>
+  </main>
+
+  <script src="model.js"></script>
+  <script src="choreo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
