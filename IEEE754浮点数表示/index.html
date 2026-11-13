@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IEEE754浮点数表示</title>
+
+  <!-- GSAP 3.12.5：推进步内补间；缺失时播放停用，单步与进度条仍可用 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-motion="full">
+  <main class="page">
+    <header class="head">
+      <a class="back" href="../index.html#co">← 返回实验室</a>
+      <h1>IEEE754浮点数表示</h1>
+      <p class="sub">从二进制数出发：先看清每一位的权，再规格化成 1.xxx × 2ⁿ，然后分别存进符号、阶码、尾数三段，最后读回来验证。</p>
+    </header>
+
+    <section class="stage" aria-label="二进制转 IEEE754 的过程">
+      <svg id="stage" viewBox="0 0 1100 500" role="img" aria-labelledby="stage-title stage-desc">
+        <title id="stage-title">二进制小数转 IEEE754 单精度的过程</title>
+        <desc id="stage-desc">顶部是进度条与当前步名；中间是原数的每一位（标出位权）、规格化后的有效位，移码章节里是指数、偏移量与移码三个框，以及算式；底部 32 位格分为符号、阶码、尾数三段，每 4 位写成一个十六进制数字。</desc>
+        <g id="layer"></g>
+      </svg>
+      <p id="caption" class="caption" aria-live="polite"></p>
+    </section>
+    <p id="notice" class="notice" hidden>未能加载动画引擎（GSAP），播放已停用；单步、时刻滑块、步骤按钮与预设仍可用。</p>
+    <p class="hint">节奏：一步约 3 秒，“播放”会一次播完全部步骤。“下一步”播完当前一步后停在下一步的起点；顶部进度条或下方按钮可以直接跳到任一步。</p>
+
+    <section class="card controls" aria-label="播放与参数">
+      <div class="row">
+        <button id="play" type="button" class="beam-cta">▶ 播放</button>
+        <button id="prev" type="button" class="tactile">◀ 上一步</button>
+        <button id="next" type="button" class="tactile">下一步 ▶</button>
+        <button id="replay" type="button" class="tactile">↺ 重播</button>
+        <label class="slider-label">速度
+          <input id="speed" class="paper-slider" type="range" min="0.5" max="2" step="0.1" value="1">
+          <output id="speed-out" class="mono">1.0×</output>
+        </label>
+        <label class="check"><input id="reduce" type="checkbox"> 减少动效</label>
+      </div>
+
+      <div class="row">
+        <label class="slider-label grow">时刻
+          <input id="scrub" class="paper-slider" type="range" min="0" max="9" step="0.01" value="0">
+        </label>
+        <output id="time-out" class="mono">第 1 / 9 步</output>
+      </div>
+
+      <nav id="stage-bar" class="stage-bar" aria-label="步骤"></nav>
+
+      <div class="row params">
+        <span class="label">预设（二进制）</span>
+        <div class="seg" role="group" aria-label="预设的二进制数">
+          <button type="button" class="seg-btn" data-v="110.01" aria-pressed="true">110.01 = 6.25</button>
+          <button type="button" class="seg-btn" data-v="-1010.011" aria-pressed="false">−1010.011</button>
+          <button type="button" class="seg-btn" data-v="1100100" aria-pressed="false">1100100 = 100</button>
+          <button type="button" class="seg-btn" data-v="0.0001100110011001100110011001100110011" aria-pressed="false">0.1 的截取</button>
+          <button type="button" class="seg-btn" data-v="0" aria-pressed="false">0</button>
+        </div>
+        <form id="custom" class="row custom" autocomplete="off">
+          <label>二进制数 <input id="in-bin" class="num" type="text" inputmode="decimal" value="110.01" aria-describedby="err"></label>
+          <button type="submit" class="tactile">换算</button>
+        </form>
+        <p id="err" class="err" aria-live="polite" hidden></p>
+      </div>
+    </section>
+
+    <p class="footnote">示意：只演示单精度规格化数；0 只给全零位；溢出、非规格化与 NaN 不展开。输入只用 0、1 和一个小数点，整数部分不超过 24 位，总位数不超过 48 位。</p>
+  </main>
+
+  <script src="model.js"></script>
+  <script src="choreo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
