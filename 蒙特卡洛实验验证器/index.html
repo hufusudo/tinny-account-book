@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="蒙特卡洛实验验证器：用 1000 局三门问题对比坚持与换门胜率，用投点法实时估算 π。">
+  <title>蒙特卡洛实验验证器 · 可视化实验室</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="model.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="back-link" href="../index.html#prob">← 返回概率统计</a>
+    <span class="site-name">可视化实验室 / 蒙特卡洛</span>
+  </header>
+
+  <main>
+    <section class="title-row">
+      <div class="title-copy">
+        <p class="eyebrow">MONTE CARLO VERIFIER · 概率统计</p>
+        <h1>蒙特卡洛实验验证器</h1>
+        <p class="subtitle">让大量随机样本替概率说话：一边验证换门的优势，一边用投点逼近 π。</p>
+      </div>
+      <nav class="mode-switch" aria-label="选择实验模式">
+        <button class="mode-card" id="mode-monty" type="button" data-mode="monty" aria-pressed="true">
+          <span class="mode-index">A</span>
+          <span class="mode-copy"><strong>三门问题</strong><small>坚持 vs 换门</small></span>
+          <span class="mode-target">1,000 局</span>
+        </button>
+        <button class="mode-card" id="mode-pi" type="button" data-mode="pi" aria-pressed="false">
+          <span class="mode-index">B</span>
+          <span class="mode-copy"><strong>投点估算 π</strong><small>单位正方形</small></span>
+          <span class="mode-target">10,000 点</span>
+        </button>
+      </nav>
+    </section>
+
+    <section class="stage" id="stage" aria-label="蒙特卡洛实验演示区">
+      <div class="stage-top">
+        <div class="run-state">
+          <span class="status-light" id="status-light" aria-hidden="true"></span>
+          <strong id="status-text">待开始</strong>
+          <span class="run-mode" id="run-mode">A · 三门问题</span>
+        </div>
+        <div class="progress-wrap">
+          <span class="progress-copy" id="progress-copy">0 / 1,000</span>
+          <div class="progress-track" id="progress-track" role="progressbar" aria-label="实验样本进度" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
+            <i id="progress-fill"></i>
+          </div>
+          <span class="progress-pct" id="progress-pct">0%</span>
+        </div>
+        <p class="stage-note" id="stage-note">配对抽样 · 互补胜负</p>
+      </div>
+
+      <div class="stage-grid">
+        <section class="visual-card" id="monty-view" aria-labelledby="monty-title">
+          <div class="card-head">
+            <div>
+              <h2 id="monty-title">坚持 <em>vs</em> 换门</h2>
+              <p class="card-sub">同一局同时结算两条策略 · 胜率互补</p>
+            </div>
+            <div class="theory-pill"><span>理论</span><b>1/3 · 2/3</b></div>
+          </div>
+
+          <div class="bars">
+            <article class="bar-row">
+              <div class="bar-head">
+                <span class="bar-label"><i class="swatch stay"></i>坚持原选择</span>
+                <span class="bar-count" id="stay-count">0 胜 / 0 局</span>
+              </div>
+              <div class="bar-value-row">
+                <strong class="bar-rate" id="stay-rate">—</strong>
+                <span class="bar-theory">理论 33.3%</span>
+              </div>
+              <div class="bar-track">
+                <i class="bar-fill stay" id="stay-bar"></i>
+                <span class="theory-marker" style="left:33.3333%"><span>1/3</span></span>
+              </div>
+              <p class="bar-error">误差 <b id="stay-error">—</b></p>
+            </article>
+
+            <article class="bar-row">
+              <div class="bar-head">
+                <span class="bar-label"><i class="swatch switch"></i>换到剩余门</span>
+                <span class="bar-count" id="switch-count">0 胜 / 0 局</span>
+              </div>
+              <div class="bar-value-row">
+                <strong class="bar-rate" id="switch-rate">—</strong>
+                <span class="bar-theory">理论 66.7%</span>
+              </div>
+              <div class="bar-track">
+                <i class="bar-fill switch" id="switch-bar"></i>
+                <span class="theory-marker" style="left:66.6667%"><span>2/3</span></span>
+              </div>
+              <p class="bar-error">误差 <b id="switch-error">—</b></p>
+            </article>
+          </div>
+
+          <div class="trial-strip">
+            <div class="trial-head">
+              <span>最近一局</span>
+              <b id="trial-result">等待第一次模拟</b>
+            </div>
+            <div class="doors" id="doors" aria-label="最近一局的三扇门"></div>
+          </div>
+        </section>
+
+        <section class="visual-card pi-card" id="pi-view" aria-labelledby="pi-title" hidden>
+          <div class="card-head">
+            <div>
+              <h2 id="pi-title">单位正方形投点</h2>
+              <p class="card-sub">圆内点数 ÷ 总点数 × 4 → π</p>
+            </div>
+            <div class="pi-headline">
+              <span>π 的估计</span>
+              <strong id="pi-inline">—</strong>
+            </div>
+          </div>
+          <div class="pi-canvas-wrap" id="pi-canvas-wrap">
+            <canvas id="pi-canvas" role="img" aria-label="单位正方形内的随机投点，四分之一圆内的点与圆外的点用颜色区分"></canvas>
+          </div>
+          <div class="pi-strip">
+            <div class="pi-legend">
+              <span><i class="swatch inside"></i>圆内 <b id="inside-count">0</b></span>
+              <span><i class="swatch outside"></i>圆外 <b id="outside-count">0</b></span>
+            </div>
+            <div class="pi-receipt" id="pi-receipt">最近一点：—</div>
+            <div class="hit-rate"><span>命中率</span><b id="hit-rate">—</b><small>理论 π/4 = 0.7854</small></div>
+          </div>
+        </section>
+
+        <aside class="metric-rail" aria-label="实验误差与收敛记录">
+          <section class="metric-card error-card">
+            <div class="metric-head">
+              <p class="metric-label" id="error-label">最大累计误差</p>
+              <span class="metric-tag">|理论 − 实验|</span>
+            </div>
+            <div class="error-value"><strong id="error-main">—</strong></div>
+            <div class="error-breakdown" id="error-breakdown">
+              <span>坚持 <b id="err-stay">—</b></span>
+              <span>换门 <b id="err-switch">—</b></span>
+            </div>
+            <p class="metric-foot" id="error-foot">理论值：1/3 与 2/3</p>
+          </section>
+
+          <section class="metric-card trend-card">
+            <div class="metric-head">
+              <p class="metric-label">最近 50 次记录</p>
+              <span class="metric-tag" id="window-note">每 10 局记录</span>
+            </div>
+            <svg id="trend" viewBox="0 0 440 176" role="img" aria-labelledby="trend-title trend-desc">
+              <title id="trend-title">累计估计的收敛折线</title>
+              <desc id="trend-desc">横轴为最近记录顺序，纵轴为累计估计；虚线为理论值。</desc>
+              <g id="trend-grid" class="trend-grid"></g>
+              <g id="trend-series" class="trend-series"></g>
+              <g id="trend-labels" class="trend-labels"></g>
+            </svg>
+            <div class="trend-legend" id="trend-legend">
+              <span data-legend="stay"><i class="line stay"></i>坚持</span>
+              <span data-legend="switch"><i class="line switch"></i>换门</span>
+              <span data-legend="estimate" hidden><i class="line estimate"></i>π 估计</span>
+              <span><i class="line theory"></i>理论</span>
+            </div>
+            <div class="trend-foot">
+              <span id="record-count">0 / 50 条记录</span>
+              <span id="trend-x-label">早 → 近</span>
+            </div>
+          </section>
+
+          <section class="metric-card data-card">
+            <div class="data-row"><span>样本</span><b id="data-samples">0 局</b></div>
+            <div class="data-row"><span id="data-label">汽车在初选门后</span><b id="data-extra">—</b></div>
+            <div class="data-row"><span>理论值</span><b id="data-theory">1/3 · 2/3</b></div>
+          </section>
+        </aside>
+      </div>
+
+      <div class="stage-foot">
+        <p id="caption" aria-live="polite">选择「开始连续模拟」，让样本替概率说话。</p>
+        <span class="seed-note" id="seed-note">SEED 202405 · 可复现</span>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="模拟控制">
+      <div class="control-row">
+        <div class="control-actions">
+          <button class="btn" id="step" type="button">单步</button>
+          <button class="btn btn-primary" id="toggle" type="button" aria-pressed="false">
+            <span class="btn-icon play" id="toggle-icon" aria-hidden="true"></span><span id="toggle-text">开始连续模拟</span>
+          </button>
+          <button class="btn" id="reset" type="button">复位</button>
+        </div>
+        <div class="control-group">
+          <span class="control-label" id="rate-label">步频</span>
+          <div class="segmented" role="group" aria-labelledby="rate-label">
+            <button type="button" data-rate="10" aria-pressed="true">10×</button>
+            <button type="button" data-rate="100" aria-pressed="false">100×</button>
+          </div>
+        </div>
+        <div class="control-group reduced-group">
+          <label class="check-label"><input type="checkbox" id="reduced">减少动效</label>
+        </div>
+      </div>
+      <p class="control-note">单步只推进一次试验；连续模拟按步频累积样本。空格 开始／暂停，→ 单步，Home 复位。</p>
+    </section>
+
+    <footer class="footnote">
+      示意：固定随机种子使实验可复现；有限样本的估计仍会波动，实验展示收敛趋势，不代替概率证明。
+    </footer>
+  </main>
+</body>
+</html>
